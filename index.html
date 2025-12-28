@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Bulut Tabanlı Ticket Sistemi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">☁️</div>
+      <div>
+        <h1>Bulut Tabanlı Ticket Sistemi</h1>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn ghost" id="btnSeed">Örnek Veri Ekle</button>
+      <button class="btn ghost" id="btnClear">Tümünü Temizle</button>
+      <button class="btn" id="btnExport">JSON Dışa Aktar</button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- Sol: Form -->
+    <section class="card">
+      <h2>Yeni Şikâyet Oluştur</h2>
+
+      <form id="ticketForm" autocomplete="off">
+        <div class="grid">
+          <div class="field">
+            <label>Ad Soyad</label>
+            <input type="text" id="fullName" placeholder="Örn: Ahmet Yılmaz" required />
+          </div>
+
+          <div class="field">
+            <label>Telefon</label>
+            <input type="tel" id="phone" placeholder="05xx xxx xx xx" required />
+          </div>
+
+          <div class="field">
+            <label>Kategori</label>
+            <select id="category" required>
+              <option value="">Seçiniz</option>
+              <option>Yol / Altyapı</option>
+              <option>Çöp / Temizlik</option>
+              <option>Su / Kanalizasyon</option>
+              <option>Elektrik</option>
+              <option>Gürültü</option>
+              <option>Diğer</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Öncelik</label>
+            <select id="priority" required>
+              <option value="">Seçiniz</option>
+              <option value="Düşük">Düşük</option>
+              <option value="Orta">Orta</option>
+              <option value="Yüksek">Yüksek</option>
+            </select>
+          </div>
+
+          <div class="field span-2">
+            <label>Adres / Konum</label>
+            <input type="text" id="address" placeholder="Örn: Merkez Mah. No:12" required />
+          </div>
+
+          <div class="field span-2">
+            <label>Açıklama</label>
+            <textarea id="description" rows="4" placeholder="Şikâyetin detayını yazınız..." required></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="btnReset">Formu Sıfırla</button>
+          <button type="submit" class="btn">Kaydı Oluştur</button>
+        </div>
+
+        <p class="hint">
+          Not: Bu proje frontend tabanlıdır. Kayıtlar tarayıcı LocalStorage’da saklanır.
+          EC2’de Apache ile static olarak çalışır.
+        </p>
+      </form>
+    </section>
+
+    <!-- Sağ: Liste -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Kayıtlar</h2>
+          <p class="muted">Arama + filtre + durum yönetimi</p>
+        </div>
+        <div class="filters">
+          <input id="search" type="text" placeholder="Ara: ad, kategori, açıklama..." />
+          <select id="statusFilter">
+            <option value="ALL">Tümü</option>
+            <option value="Açık">Açık</option>
+            <option value="İşleniyor">İşleniyor</option>
+            <option value="Çözüldü">Çözüldü</option>
+          </select>
+          <select id="sortBy">
+            <option value="NEW">En Yeni</option>
+            <option value="OLD">En Eski</option>
+            <option value="PRIORITY">Önceliğe Göre</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- İstatistik -->
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Toplam</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Açık</span>
+          <span class="stat-value" id="statOpen">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">İşleniyor</span>
+          <span class="stat-value" id="statDoing">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Çözüldü</span>
+          <span class="stat-value" id="statDone">0</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Kod</th>
+              <th>Ad</th>
+              <th>Kategori</th>
+              <th>Öncelik</th>
+              <th>Durum</th>
+              <th>Tarih</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="ticketTbody">
+            <!-- JS dolduracak -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty" id="emptyState">
+        Henüz kayıt yok. Soldan yeni şikâyet ekleyebilirsin.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Ticket Detayı</h3>
+        <button class="icon-btn" id="modalClose">✖</button>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="btnCopy">Kopyala</button>
+        <button class="btn danger" id="btnDelete">Sil</button>
+        <button class="btn" id="btnNextStatus">Durumu İlerlet</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>
+      © 2025 - Bulut Bilişimi Demo | EC2 (Ubuntu + Apache) üzerinde yayınlanabilir
+    </p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
